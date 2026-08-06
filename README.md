@@ -28,6 +28,21 @@ This image aims for:
 
 Pi Zero W still has radio **hardware**. We just don’t enable those stacks. Use a Pi Zero **1.3** if that bothers you.
 
+## What’s on the card
+
+One FAT partition, sized to fit its contents:
+
+```text
+bootcode.bin, start.elf, fixup.dat   GPU firmware
+bcm2708-rpi-zero*.dtb, overlays/     device tree
+config.txt, cmdline.txt              boot config
+zImage                               kernel, with the whole rootfs inside it
+```
+
+There is no root partition. The rootfs is a compressed cpio archive linked into `zImage` and unpacked into RAM at boot, so the running system never touches the card and nothing you type survives a power cycle. The kernel is also built without loadable module support, which drops the ~1250 drivers `bcmrpi_defconfig` would otherwise ship for hardware a Pi Zero with one SPI display will never see.
+
+Both choices follow [SeedSigner](https://github.com/SeedSigner/seedsigner-os). See [docs/security.md](docs/security.md).
+
 ## Build yourself (recommended)
 
 Needs Docker, ~25–40 GB free for the **build** (final `.img` is small), and a sibling checkout of `dice-entropy`:
