@@ -1,0 +1,21 @@
+services:
+  build-images:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./opt:/opt
+      - ./images:/images
+      - ./output:/output
+      - ./.ccache:/root/.cache/ccache
+      - ./.buildroot-ccache:/root/.buildroot-ccache
+      - ./.buildroot_dl:/buildroot_dl
+      # Sibling app for overlay prepare (host path)
+      - ../dice-entropy:/dice-entropy:ro
+    environment:
+      - APP_SRC=/dice-entropy
+      - VERSION=${VERSION:-0.1.0-dev}
+      - BR2_DL_DIR=/buildroot_dl
+      - OUTPUT_DIR=/output
+      - IMAGE_DIR=/images
+    command: "${BUILD_ARGS:---no-op}"

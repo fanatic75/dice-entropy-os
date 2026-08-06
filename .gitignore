@@ -1,0 +1,14 @@
+output/
+images/*.img
+images/*.img.sha256
+.ccache/
+.buildroot-ccache/
+.buildroot_dl/
+upstream/
+*.img
+*.img.sha256
+.DS_Store
+opt/rootfs-overlay/opt/src/
+opt/rootfs-overlay/opt/ui/
+opt/rootfs-overlay/opt/wordlists/
+opt/rootfs-overlay/opt/VERSION
