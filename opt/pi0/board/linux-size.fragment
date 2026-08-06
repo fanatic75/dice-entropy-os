@@ -1,0 +1,21 @@
+# Mirrors the size trim in SeedSigner's opt/pi0/board/kernel.config.
+#
+# bcmrpi_defconfig builds roughly 1250 drivers as loadable modules. With the
+# rootfs living in RAM as an initramfs, every one of those costs both image
+# size and memory on a 512 MB board, and none of them are reachable anyway.
+# CONFIG_MODULES is not set
+
+# Buildroot sets CONFIG_INITRAMFS_SOURCE itself, but only in a fixup pass that
+# runs after these fragments are merged. The compression choice below is
+# "depends on INITRAMFS_SOURCE != """, so it would be dropped on the way
+# through olddefconfig unless the source is already set here. Same literal
+# Buildroot uses, so the fixup is a no-op rather than a conflict.
+CONFIG_INITRAMFS_SOURCE="${BR_BINARIES_DIR}/rootfs.cpio"
+
+# SeedSigner picks LZ4 here; gzip is ~15% smaller for a decompression cost of
+# well under a second on this board, and image size is what we are optimising.
+CONFIG_INITRAMFS_COMPRESSION_GZIP=y
+
+# Only the FAT boot partition is ever read, and only by the GPU firmware
+# before Linux starts.
+# CONFIG_EXT4_FS is not set

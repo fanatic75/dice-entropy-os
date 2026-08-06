@@ -27,11 +27,18 @@ rsync -a --delete \
 cp -a "${APP_SRC}/wordlists/english.txt" "${OVERLAY}/opt/wordlists/english.txt"
 printf '%s\n' "${VERSION}" > "${OVERLAY}/opt/VERSION"
 
-PYTHONPATH="${OVERLAY}/opt/src" python3 - <<'PY'
-from dice_entropy import dice_to_mnemonic
+# -B keeps __pycache__ out of the overlay, which would otherwise be baked into
+# the image with build-host paths embedded in it.
+PYTHONPATH="${OVERLAY}/opt/src" python3 -B - <<'PY'
+from dice_entropy import coin_to_mnemonic, dice_to_mnemonic
+
 w = dice_to_mnemonic("65515223131652132161133154444123616466443112153441")
 assert w[0] == "hole" and w[-1] == "path", w
-print("overlay math OK:", " ".join(w[:3]), "...")
+
+c = coin_to_mnemonic("01" * 64)
+assert c[0] == "fetch" and c[-1] == "problem", c
+
+print("overlay math OK: dice", w[0], "/ coin", c[0])
 PY
 
 chmod 0755 "${OVERLAY}/start.sh" "${OVERLAY}/etc/init.d/S99dice-entropy"

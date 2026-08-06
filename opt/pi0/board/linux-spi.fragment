@@ -1,3 +1,10 @@
+# The Waveshare LCD and its buttons are driven entirely from userspace via
+# spidev and RPi.GPIO. Loadable module support is off (see linux-size.fragment),
+# so anything the app needs at runtime has to be built into the kernel.
 CONFIG_SPI=y
 CONFIG_SPI_BCM2835=y
+CONFIG_SPI_BCM2835AUX=y
 CONFIG_SPI_SPIDEV=y
+
+# Lets RPi.GPIO use /dev/gpiomem instead of falling back to /dev/mem.
+CONFIG_RASPBERRYPI_GPIOMEM=y

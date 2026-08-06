@@ -8,8 +8,10 @@ disable_overscan=1
 boot_delay=0
 disable_splash=1
 
-# Enough GPU memory for the SPI framebuffer path; no camera stack
-gpu_mem=64
+# The LCD is driven over SPI from userspace and there is no camera, so give
+# the GPU the documented minimum and leave the rest of the 512 MB for the
+# initramfs rootfs.
+gpu_mem=16
 
 # Waveshare 1.3" LCD HAT (ST7789) uses SPI0
 dtparam=spi=on
