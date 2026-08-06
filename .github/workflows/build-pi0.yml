@@ -1,0 +1,115 @@
+name: Build pi0 image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version string baked into the image filename (no leading v)
+        required: false
+        default: "0.1.0-ci"
+      app_ref:
+        description: dice-entropy git ref to bake into the image
+        required: false
+        default: "main"
+  push:
+    tags:
+      - "v*"
+
+env:
+  DOCKER_DEFAULT_PLATFORM: linux/amd64
+
+jobs:
+  build-pi0:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
+
+      - name: Checkout dice-entropy-os
+        uses: actions/checkout@v4
+        with:
+          path: dice-entropy-os
+          # init_buildroot.sh pins the Buildroot commit after clone
+          submodules: false
+
+      - name: Checkout dice-entropy (app)
+        uses: actions/checkout@v4
+        with:
+          repository: fanatic75/dice-entropy
+          ref: ${{ github.event.inputs.app_ref || 'main' }}
+          path: dice-entropy
+
+      - name: Cache Buildroot downloads
+        uses: actions/cache@v4
+        with:
+          path: dice-entropy-os/.buildroot_dl
+          key: br2-dl-${{ hashFiles('dice-entropy-os/opt/pi0/configs/dice_entropy_pi0_defconfig', 'dice-entropy-os/scripts/init_buildroot.sh') }}
+          restore-keys: |
+            br2-dl-
+
+      - name: Set VERSION
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VER="${{ github.event.inputs.version }}"
+          else
+            VER="${GITHUB_REF_NAME}"
+          fi
+          VER="${VER#v}"
+          echo "VERSION=${VER}" >> "$GITHUB_ENV"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "Using VERSION=${VER}"
+
+      - name: Build image
+        working-directory: dice-entropy-os
+        run: |
+          ./scripts/init_buildroot.sh
+          ./scripts/prepare_rootfs.sh
+          ./scripts/build_pi0.sh
+        env:
+          VERSION: ${{ env.VERSION }}
+
+      - name: Show images
+        run: ls -lh dice-entropy-os/images/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dice-entropy-os-${{ steps.ver.outputs.version }}-pi0
+          path: |
+            dice-entropy-os/images/*.img
+            dice-entropy-os/images/*.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dice-entropy-os/images/*.img
+            dice-entropy-os/images/*.sha256
+          body: |
+            Pi Zero / Zero W SD image built on GitHub Actions (ubuntu amd64).
+
+            Prefer building yourself when you can — see [docs/building.md](https://github.com/fanatic75/dice-entropy-os/blob/main/docs/building.md).
+
+            App baked in: [fanatic75/dice-entropy](https://github.com/fanatic75/dice-entropy) @ `${{ github.event.inputs.app_ref || 'main' }}`
+
+            ```bash
+            sha256sum -c dice_entropy_os.${{ steps.ver.outputs.version }}.pi0.img.sha256
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

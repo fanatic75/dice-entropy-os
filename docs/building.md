@@ -40,9 +40,26 @@ images/dice_entropy_os.<version>.pi0.img.sha256
 3. Insert into Pi Zero / Zero W with Waveshare 1.3" 240×240 HAT
 4. Power on — no HDMI required
 
+## GitHub Actions (recommended on Apple Silicon)
+
+Local Docker on an M-series Mac forces `linux/amd64` under QEMU and first builds are slow.
+
+Use the **Build pi0 image** workflow instead (real ubuntu amd64 runners):
+
+1. Open [Actions → Build pi0 image](https://github.com/fanatic75/dice-entropy-os/actions/workflows/build-pi0.yml)
+2. **Run workflow** (optional: set version / dice-entropy ref)
+3. Download the artifact, or wait for a tag release (`v*`) which attaches the `.img` + `.sha256`
+
+Tag example:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
 ## Publishing images
 
-After a successful build, attach `images/dice_entropy_os.<version>.pi0.img` and its `.sha256` to the matching [dice-entropy release](https://github.com/fanatic75/dice-entropy/releases) (and optionally mirror them here). Don’t commit large `.img` files to git.
+CI attaches images to [dice-entropy-os Releases](https://github.com/fanatic75/dice-entropy-os/releases) on version tags. You can also mirror the same files onto the matching [dice-entropy release](https://github.com/fanatic75/dice-entropy/releases). Don’t commit large `.img` files to git.
 
 ## Buildroot pin
 

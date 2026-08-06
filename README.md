@@ -52,11 +52,11 @@ images/dice_entropy_os.<version>.pi0.img.sha256
 
 Flash with Raspberry Pi Imager or Balena Etcher → Pi + Waveshare → power on (no HDMI).
 
-Full notes: [docs/building.md](docs/building.md).
+On Apple Silicon, local Docker is slow (amd64 emulation). Prefer **Actions → Build pi0 image** on this repo, or a real x86_64 Linux box. Details: [docs/building.md](docs/building.md).
 
 ## Pre-built images
 
-We’ll also attach `.img` + SHA256 files to [dice-entropy Releases](https://github.com/fanatic75/dice-entropy/releases) so people can flash without running Buildroot. Building yourself is still the better trust model — see [dice-entropy/docs/releases.md](https://github.com/fanatic75/dice-entropy/blob/main/docs/releases.md).
+CI builds attach `.img` + SHA256 to [Releases](https://github.com/fanatic75/dice-entropy-os/releases) on `v*` tags. Building yourself is still the better trust model — see [dice-entropy/docs/releases.md](https://github.com/fanatic75/dice-entropy/blob/main/docs/releases.md).
 
 ## Repo layout
 
