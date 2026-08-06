@@ -69,6 +69,10 @@ prepare_app() {
   rsync -a --delete \
     --exclude '__pycache__' --exclude '*.pyc' \
     "${app_src}/ui/" "${OVERLAY}/opt/ui/"
+  if [[ ! -f "${OVERLAY}/opt/ui/fonts/OpenSans-Regular.ttf" ]]; then
+    echo "Missing bundled OpenSans fonts under ui/fonts/" >&2
+    exit 1
+  fi
   cp -a "${app_src}/wordlists/english.txt" "${OVERLAY}/opt/wordlists/english.txt"
   printf '%s\n' "${VERSION}" > "${OVERLAY}/opt/VERSION"
 

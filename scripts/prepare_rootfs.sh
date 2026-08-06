@@ -24,6 +24,11 @@ rsync -a --delete \
   --exclude '__pycache__' --exclude '*.pyc' \
   "${APP_SRC}/ui/" "${OVERLAY}/opt/ui/"
 
+if [[ ! -f "${OVERLAY}/opt/ui/fonts/OpenSans-Regular.ttf" ]]; then
+  echo "Missing bundled OpenSans fonts under ui/fonts/ — text will look like garbage on the Pi." >&2
+  exit 1
+fi
+
 cp -a "${APP_SRC}/wordlists/english.txt" "${OVERLAY}/opt/wordlists/english.txt"
 printf '%s\n' "${VERSION}" > "${OVERLAY}/opt/VERSION"
 

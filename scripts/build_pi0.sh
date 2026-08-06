@@ -16,7 +16,8 @@ if ! command -v docker >/dev/null 2>&1; then
   exit 1
 fi
 
-mkdir -p "${ROOT}/images" "${ROOT}/output" "${ROOT}/.buildroot_dl" "${ROOT}/.ccache"
+mkdir -p "${ROOT}/images" "${ROOT}/output" "${ROOT}/.buildroot_dl" \
+  "${ROOT}/.ccache" "${ROOT}/.buildroot-ccache"
 
 export DOCKER_DEFAULT_PLATFORM="${DOCKER_DEFAULT_PLATFORM:-linux/amd64}"
 export VERSION

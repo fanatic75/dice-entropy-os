@@ -47,8 +47,10 @@ Local Docker on an M-series Mac forces `linux/amd64` under QEMU and first builds
 Use the **Build pi0 image** workflow instead (real ubuntu amd64 runners):
 
 1. Open [Actions → Build pi0 image](https://github.com/fanatic75/dice-entropy-os/actions/workflows/build-pi0.yml)
-2. **Run workflow** (optional: set version / dice-entropy ref)
-3. Download the artifact, or wait for a tag release (`v*`) which attaches the `.img` + `.sha256`
+2. **Run workflow** (optional: set version / dice-entropy ref; leave **publish_release** on to attach the `.img` to a GitHub Release)
+3. Download the artifact, or grab the Release asset
+
+The workflow caches Buildroot downloads + compiler ccache, and tries to restore the previous `output/` tree. When that restore hits, the next build is incremental (`--no-clean`) — usually minutes for an app-only change. A full cold build is still ~1 hour. Toggle **force_clean** if the tree looks wedged.
 
 Tag example:
 
@@ -56,6 +58,8 @@ Tag example:
 git tag v0.1.0
 git push origin v0.1.0
 ```
+
+Tags always publish a Release. Manual runs publish a Release when **publish_release** is enabled (default).
 
 ## Publishing images
 
