@@ -2,7 +2,7 @@
 
 Minimal air‑gapped SD card OS for [dice-entropy](https://github.com/fanatic75/dice-entropy).
 
-Boots a Pi Zero / Zero W straight into the Waveshare 1.3" dice UI. Built with our own Buildroot defconfig (not a forked SeedSigner OS image).
+Boots a Pi Zero / Zero W straight into the Waveshare 1.3" dice UI. Built with our own Buildroot defconfig.
 
 ## Supported hardware (v0.1)
 
